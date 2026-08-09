@@ -11,7 +11,7 @@ Tracking the build order from [PLAN.md](PLAN.md).
 | 5 | Send pipeline: queue snapshot, cron drain, idempotency, webhooks, suppression | Done |
 | 6 | Image-forward blocks: gallery, before/after, photo+text, full-bleed | Done |
 | 7 | Admin polish: subscribers CSV, campaigns list, settings, dashboard | Done |
-| 8 | Setup experience: /setup diagnostics, README, Deploy button | In progress |
+| 8 | Setup experience: /setup diagnostics, README, Deploy button | Done |
 
 ## Log
 
@@ -23,3 +23,8 @@ Tracking the build order from [PLAN.md](PLAN.md).
 - 2026-08-08: Phase 5 done. Send button queues a campaign: HTML rendered once into `campaigns.rendered_html` (migration 0002), active subscribers snapshotted into `sends`. `/api/cron/send` (every minute via `vercel.json`, `CRON_SECRET`-protected) drains batches of 80 through Resend's batch endpoint with batch idempotency keys; claiming is atomic via the `claim_queued_sends` Postgres function (`for update skip locked`), which also fails-out rows whose subscriber went inactive after queueing — suppression enforced in the query. Per-recipient personalization is only the unsubscribe URL substituted into pre-rendered HTML; every email carries List-Unsubscribe + List-Unsubscribe-Post headers. `/api/webhooks/resend` verifies signatures and flips send + subscriber status on bounce/complaint (never downgrading a bounce to delivered).
 - 2026-08-08: Phase 6 done. Blocks 9-12 as Tiptap nodes with in-block upload UIs (gallery 2-6 images + shared caption; before/after with editable labels; photo+text with side toggle and editable rich text via contentDOM; full-bleed hero). Both renderers extended: web uses grid/flex, email uses fluid-hybrid inline-block 2-up cells that stack on narrow clients, 480w variants for grid cells, and a per-block padding shell rework so full-bleed truly spans the 600px column (≤1200w variant). Fixture + tests extended (11 passing).
 - 2026-08-08: Phase 7 done. Admin nav layout with logout; dashboard with per-status subscriber counts and recent posts; subscribers page (search, pagination, manual add, unsubscribe, CSV import assuming prior consent, streaming CSV export); campaigns list with per-send delivery stats and draft deletion; settings page storing runtime `fromName`/`replyTo` overrides in the settings table — now used by the broadcast cron, test send, and confirmation emails.
+- 2026-08-08: Phase 8 done. `/setup` first-run diagnostics (env vars, tables, queue function, storage bucket, admin account, Resend key + sending-domain verification) with plain-English fixes, plus first-admin creation (only ever the first account); Send now kicks an immediate queue drain so small lists go out without waiting for cron; README rewritten for non-technical deployers (numbered Supabase/Resend/Vercel steps, DNS explained in plain language, env var table, Deploy-to-Vercel button, webhook setup, embed snippet); MIT LICENSE added.
+
+## v1 complete
+
+All 8 phases of the build order are done: `npm run check` (0 errors), `npm test` (11 tests), and `npm run build` (Vercel adapter) all pass. Remaining before calling v1 shipped, per PLAN.md's quality bar: eyeball the fixture email in real clients (Gmail web/iOS, Apple Mail, Outlook web) using "Send test to me", and swap the real GitHub repo URL into the README deploy button. v1.5 (hosted `/p/[slug]` post pages + archive) is deliberately not started.

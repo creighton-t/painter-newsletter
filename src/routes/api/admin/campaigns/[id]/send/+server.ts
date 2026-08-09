@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { z } from 'zod';
 import { renderEmail } from '$lib/render/email';
+import { appUrl, requireEnv } from '$lib/server/env';
 import { supabaseAdmin } from '$lib/server/supabase';
 import type { Campaign } from '$lib/types';
 import type { RequestHandler } from './$types';
@@ -68,8 +69,28 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 		return json({ ok: false, message: 'Could not queue the recipients. The campaign was marked failed.' }, { status: 500 });
 	}
 
+	// Kick the drain immediately so small lists go out right away even on
+	// Vercel plans where the cron only fires occasionally. Each call sends
+	// one batch; the cron picks up whatever is left.
+	let drained = 0;
+	try {
+		const secret = requireEnv('CRON_SECRET');
+		const deadline = Date.now() + 8_000;
+		for (let i = 0; i < 3 && Date.now() < deadline; i++) {
+			const res = await fetch(`${appUrl()}/api/cron/send`, {
+				headers: { authorization: `Bearer ${secret}` }
+			});
+			if (!res.ok) break;
+			drained++;
+		}
+	} catch (error) {
+		console.error('immediate drain failed (cron will pick it up)', error);
+	}
+
 	return json({
 		ok: true,
-		message: `Queued for ${active.length} subscriber${active.length === 1 ? '' : 's'}. Sending starts within a minute.`
+		message: `Queued for ${active.length} subscriber${active.length === 1 ? '' : 's'}.${
+			drained > 0 ? ' Sending has started.' : ' Sending starts with the next cron run.'
+		}`
 	});
 };
