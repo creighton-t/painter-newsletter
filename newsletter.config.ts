@@ -26,14 +26,15 @@ export interface NewsletterConfig {
 }
 
 const config: NewsletterConfig = {
-	name: 'Smith Sign Co. Newsletter',
-	fromName: 'Jane Smith',
-	fromEmail: 'news@smithsignco.com',
-	replyTo: 'jane@smithsignco.com',
-	accentColor: '#1a5fb4',
+	name: 'Tynes Signs Newsletter',
+	fromName: 'Creighton Tynes',
+	fromEmail: 'news@tynessigns.com',
+	replyTo: 'creighton@tynessigns.com',
+	accentColor: '#111827',
 	logoUrl: '',
-	siteUrl: 'https://smithsignco.com',
-	physicalAddress: '123 Main St, Anytown, ST 00000'
+	siteUrl: 'https://tynessigns.com',
+	// TODO: replace with your real mailing address (required by CAN-SPAM; a PO box is fine)
+	physicalAddress: 'Tuscaloosa, AL — set your mailing address in newsletter.config.ts'
 };
 
 export default config;
