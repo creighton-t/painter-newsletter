@@ -70,6 +70,33 @@
 		}
 	}
 
+	let sendState = $state('');
+
+	async function sendCampaign() {
+		const count = data.activeCount;
+		if (count === 0) {
+			sendState = 'There are no active subscribers yet.';
+			return;
+		}
+		if (!subject.trim()) {
+			sendState = 'Give the email a subject line first.';
+			return;
+		}
+		if (!confirm(`Send “${subject}” to ${count} subscriber${count === 1 ? '' : 's'}? This can’t be undone.`)) {
+			return;
+		}
+		sendState = 'Queueing…';
+		try {
+			await flush();
+			const res = await fetch(`/api/admin/campaigns/${data.campaign.id}/send`, { method: 'POST' });
+			const body = await res.json();
+			sendState = body.message ?? (res.ok ? 'Queued.' : 'Sending failed.');
+			if (res.ok) location.reload();
+		} catch {
+			sendState = 'Sending failed. Check your connection and try again.';
+		}
+	}
+
 	async function testSend() {
 		testSendState = 'Sending…';
 		try {
@@ -109,11 +136,24 @@
 			<button type="button" class="rounded border border-gray-300 px-3 py-1 hover:bg-gray-50" onclick={testSend}>
 				Send test to me
 			</button>
+			{#if editable}
+				<button
+					type="button"
+					class="rounded px-3 py-1 font-medium text-white"
+					style="background-color: {config.accentColor}"
+					onclick={sendCampaign}
+				>
+					Send
+				</button>
+			{/if}
 		</div>
 	</header>
 
 	{#if testSendState}
 		<p class="mb-3 rounded bg-blue-50 p-2 text-sm text-blue-800">{testSendState}</p>
+	{/if}
+	{#if sendState}
+		<p class="mb-3 rounded bg-blue-50 p-2 text-sm text-blue-800">{sendState}</p>
 	{/if}
 	{#if !editable}
 		<p class="mb-4 rounded bg-amber-50 p-3 text-sm text-amber-800">

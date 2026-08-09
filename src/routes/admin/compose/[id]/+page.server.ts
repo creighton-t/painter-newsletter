@@ -15,5 +15,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	}
 	if (!campaign) error(404, 'Draft not found.');
 
-	return { campaign };
+	const { count } = await locals.supabase
+		.from('subscribers')
+		.select('id', { count: 'exact', head: true })
+		.eq('status', 'active');
+
+	return { campaign, activeCount: count ?? 0 };
 };
