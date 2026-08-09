@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+
+@theme {
+	--color-accent: var(--accent, #1a5fb4);
+}

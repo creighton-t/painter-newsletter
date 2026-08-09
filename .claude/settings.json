@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "Bash(git -C /Users/creightontynes/Developer/painter-newsletter log --oneline)",
+      "Bash(npx -y sv create scaffold --template minimal --types ts --no-add-ons --no-install)",
+      "Bash(mkdir -p /private/tmp/claude-501/-Users-creightontynes-Developer-painter-newsletter/9fc87797-7c02-48e3-bf3b-852e872fddeb/scratchpad)",
+      "Bash(rsync -a --exclude='.git' ./ /Users/creightontynes/Developer/painter-newsletter/)"
+    ]
+  }
+}
