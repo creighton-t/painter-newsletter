@@ -1,4 +1,5 @@
 import { Node, mergeAttributes } from '@tiptap/core';
+import { makeRemoveButton } from './remove-button';
 
 export interface EmbedBlockAttrs {
 	url: string;
@@ -53,10 +54,13 @@ export const EmbedBlock = Node.create({
 	},
 
 	addNodeView() {
-		return ({ node }) => {
+		return ({ node, editor, getPos }) => {
 			const dom = document.createElement('div');
 			dom.className = 'nl-embed my-4 overflow-hidden rounded border border-gray-200';
 			dom.dataset.embedBlock = '';
+			const footer = document.createElement('div');
+			footer.className = 'flex justify-end border-t border-gray-100 p-2';
+			footer.append(makeRemoveButton(editor, getPos, () => node));
 
 			const render = (n: typeof node) => {
 				const a = n.attrs as EmbedBlockAttrs;
@@ -96,6 +100,7 @@ export const EmbedBlock = Node.create({
 					card.appendChild(text);
 					dom.appendChild(card);
 				}
+				dom.appendChild(footer);
 			};
 			render(node);
 
@@ -103,6 +108,7 @@ export const EmbedBlock = Node.create({
 				dom,
 				update: (updated) => {
 					if (updated.type.name !== this.name) return false;
+					node = updated;
 					render(updated);
 					return true;
 				}

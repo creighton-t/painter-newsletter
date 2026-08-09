@@ -1,4 +1,5 @@
 import { Node, mergeAttributes } from '@tiptap/core';
+import { makeRemoveButton } from './remove-button';
 
 export interface PostImageAttrs {
 	assetId: string | null;
@@ -92,7 +93,9 @@ export const PostImage = Node.create({
 			sizeBtn.className = 'rounded border border-gray-300 px-2 py-0.5';
 			const altWarning = document.createElement('span');
 			altWarning.className = 'text-amber-600';
-			row.append(sizeBtn, altWarning);
+			const removeBtn = makeRemoveButton(editor, getPos, () => node);
+			removeBtn.classList.add('ml-auto');
+			row.append(sizeBtn, altWarning, removeBtn);
 			fields.append(caption, alt, href, row);
 			dom.append(img, fields);
 

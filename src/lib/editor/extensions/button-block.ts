@@ -1,4 +1,5 @@
 import { Node, mergeAttributes } from '@tiptap/core';
+import { makeRemoveButton } from './remove-button';
 
 export interface ButtonBlockAttrs {
 	label: string;
@@ -60,7 +61,7 @@ export const ButtonBlock = Node.create({
 			const href = document.createElement('input');
 			href.placeholder = 'https://…';
 			href.className = 'w-full max-w-sm rounded border border-gray-200 px-2 py-1 text-sm';
-			dom.append(preview, label, href);
+			dom.append(preview, label, href, makeRemoveButton(editor, getPos, () => node));
 
 			const update = (n: typeof node) => {
 				const a = n.attrs as ButtonBlockAttrs;

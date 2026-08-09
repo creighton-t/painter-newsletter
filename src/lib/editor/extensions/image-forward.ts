@@ -1,5 +1,6 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { uploadImage, type UploadedImage } from '$lib/editor/upload';
+import { makeRemoveButton } from './remove-button';
 
 /** One image reference as stored in block attrs. */
 export interface ImageRef {
@@ -111,7 +112,9 @@ export const Gallery = Node.create({
 			const addBtn = el('button', 'rounded border border-gray-300 px-2 py-1 text-sm', 'Add images');
 			addBtn.type = 'button';
 			const status = el('span', 'text-sm text-gray-500');
-			controls.append(addBtn, status);
+			const removeBtn = makeRemoveButton(editor, getPos, () => node);
+			removeBtn.classList.add('ml-auto');
+			controls.append(addBtn, status, removeBtn);
 			dom.append(grid, controls, el('div', 'mt-2'));
 			dom.lastElementChild?.append(caption);
 
@@ -222,7 +225,9 @@ export const BeforeAfter = Node.create({
 			const dom = el('div', 'nl-before-after my-4 rounded border border-gray-200 p-3');
 			dom.dataset.beforeAfter = '';
 			const row = el('div', 'grid grid-cols-2 gap-3');
-			dom.append(row);
+			const footer = el('div', 'mt-2 flex justify-end');
+			footer.append(makeRemoveButton(editor, getPos, () => node));
+			dom.append(row, footer);
 			const setAttrs = makeSetAttrs(editor, getPos, () => node.attrs);
 
 			const render = (n: typeof node) => {
@@ -328,7 +333,9 @@ export const PhotoText = Node.create({
 			const controls = el('div', 'mt-2 flex gap-2');
 			const sideBtn = el('button', 'rounded border border-gray-300 px-2 py-0.5 text-sm');
 			sideBtn.type = 'button';
-			controls.append(sideBtn);
+			const removeBtn = makeRemoveButton(editor, getPos, () => node);
+			removeBtn.classList.add('ml-auto');
+			controls.append(sideBtn, removeBtn);
 			wrap.append(media, contentDOM);
 			dom.append(wrap, controls);
 
@@ -424,6 +431,8 @@ export const FullBleed = Node.create({
 			const dom = el('div', 'nl-full-bleed my-4');
 			dom.dataset.fullBleed = '';
 			const setAttrs = makeSetAttrs(editor, getPos, () => node.attrs);
+			const footer = el('div', 'mt-1 flex justify-end');
+			footer.append(makeRemoveButton(editor, getPos, () => node));
 
 			const render = (n: typeof node) => {
 				const image = n.attrs.image as ImageRef | null;
@@ -437,7 +446,7 @@ export const FullBleed = Node.create({
 					altInput.value = image.alt;
 					altInput.className += ' mt-1';
 					altInput.addEventListener('change', () => setAttrs({ image: { ...image, alt: altInput.value } }));
-					dom.append(altInput);
+					dom.append(altInput, footer);
 				} else {
 					const btn = el(
 						'button',
@@ -456,7 +465,7 @@ export const FullBleed = Node.create({
 							}
 						})
 					);
-					dom.append(btn);
+					dom.append(btn, footer);
 				}
 			};
 			render(node);
