@@ -24,7 +24,15 @@ const FONT =
 const TEXT = `font-family:${FONT};font-size:17px;line-height:1.6;color:#1f2937;`;
 
 export function renderEmail(doc: TiptapDoc, subject: string): string {
-	const body = renderNodes(doc.content);
+	// Side padding is applied per top-level block (not on the shell cell) so
+	// the full-bleed block can span the whole 600px column.
+	const body = (doc.content ?? [])
+		.map((node) =>
+			node.type === 'fullBleedImage'
+				? renderNode(node)
+				: `<div style="padding:0 ${PADDING}px;">${renderNode(node)}</div>`
+		)
+		.join('\n');
 	return emailShell(body, subject);
 }
 
@@ -84,9 +92,66 @@ function renderNode(node: TiptapNode): string {
 				: '';
 			return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border:1px solid #e5e7eb;border-radius:8px;"><tr>${thumbCell}<td valign="middle" style="padding:12px;"><a href="${url}" style="font-family:${FONT};font-size:16px;font-weight:600;color:#111827;text-decoration:none;">${title}</a><br><a href="${url}" style="font-family:${FONT};font-size:13px;color:${config.accentColor};text-decoration:underline;">Watch / view &rarr;</a></td></tr></table>`;
 		}
+		case 'gallery': {
+			const images = (attrs.images ?? []) as EmailImageRef[];
+			if (images.length === 0) return '';
+			const caption = String(attrs.caption ?? '');
+			// Fluid-hybrid 2-up: inline-block cells sit side by side where
+			// supported and stack automatically on narrow clients.
+			const half = Math.floor((INNER - 8) / 2);
+			const cells = images
+				.map((image) => {
+					const src = safeUrl(pickVariant(image.variants, image.src, 480));
+					if (!src) return '';
+					return `<div style="display:inline-block;width:100%;max-width:${half}px;vertical-align:top;padding:4px 0;"><img src="${src}" alt="${escapeHtml(image.alt ?? '')}" width="${half}" style="display:block;width:100%;max-width:${half}px;height:auto;border:0;border-radius:4px;"></div>`;
+				})
+				.join(' ');
+			const captionHtml = caption
+				? `<p style="font-family:${FONT};font-size:13px;color:#6b7280;text-align:center;margin:8px 0 0;">${escapeHtml(caption)}</p>`
+				: '';
+			return `<div style="text-align:center;font-size:0;margin:8px 0 20px;">${cells}</div>${captionHtml}`;
+		}
+		case 'beforeAfter': {
+			const half = Math.floor((INNER - 8) / 2);
+			const cells = (['before', 'after'] as const)
+				.map((slot) => {
+					const image = attrs[slot] as EmailImageRef | null;
+					if (!image) return '';
+					const label = escapeHtml(String(attrs[`${slot}Label`] ?? ''));
+					const src = safeUrl(pickVariant(image.variants, image.src, 480));
+					return `<div style="display:inline-block;width:100%;max-width:${half}px;vertical-align:top;padding:4px 0;"><img src="${src}" alt="${escapeHtml(image.alt ?? '')}" width="${half}" style="display:block;width:100%;max-width:${half}px;height:auto;border:0;border-radius:4px;"><p style="font-family:${FONT};font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:#374151;text-align:center;margin:6px 0 0;">${label}</p></div>`;
+				})
+				.join(' ');
+			return cells ? `<div style="text-align:center;font-size:0;margin:8px 0 20px;">${cells}</div>` : '';
+		}
+		case 'photoText': {
+			const image = attrs.image as EmailImageRef | null;
+			const side = attrs.side === 'right' ? 'right' : 'left';
+			const imgWidth = 200;
+			const textWidth = INNER - imgWidth - 16;
+			const media = image
+				? `<div style="display:inline-block;width:100%;max-width:${imgWidth}px;vertical-align:top;padding:4px 0;"><img src="${safeUrl(pickVariant(image.variants, image.src, 480))}" alt="${escapeHtml(image.alt ?? '')}" width="${imgWidth}" style="display:block;width:100%;max-width:${imgWidth}px;height:auto;border:0;border-radius:4px;"></div>`
+				: '';
+			const text = `<div style="display:inline-block;width:100%;max-width:${textWidth}px;vertical-align:top;padding:4px 0;"><span style="${TEXT}">${renderInline(node.content)}</span></div>`;
+			const parts = side === 'right' ? [text, media] : [media, text];
+			return `<div style="font-size:0;margin:8px 0 20px;">${parts.join(' ')}</div>`;
+		}
+		case 'fullBleedImage': {
+			const image = attrs.image as EmailImageRef | null;
+			if (!image) return '';
+			const src = safeUrl(pickVariant(image.variants, image.src, 1200));
+			if (!src) return '';
+			return `<img src="${src}" alt="${escapeHtml(image.alt ?? '')}" width="${OUTER}" style="display:block;width:100%;max-width:${OUTER}px;height:auto;border:0;margin:8px 0;">`;
+		}
 		default:
 			return renderNodes(node.content);
 	}
+}
+
+interface EmailImageRef {
+	src: string;
+	variants: Record<string, string> | null;
+	alt?: string;
 }
 
 function renderImage(attrs: Record<string, unknown>): string {
@@ -135,7 +200,7 @@ export function emailShell(bodyHtml: string, subject: string): string {
 		<tr><td align="center" style="padding:16px;">
 			<table role="presentation" width="${OUTER}" cellpadding="0" cellspacing="0" style="width:100%;max-width:${OUTER}px;background-color:#ffffff;border-radius:8px;">
 				${logo}
-				<tr><td style="padding:32px ${PADDING}px;">
+				<tr><td style="padding:32px 0;">
 ${bodyHtml}
 				</td></tr>
 			</table>

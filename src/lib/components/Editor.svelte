@@ -9,6 +9,7 @@
 	import { ButtonBlock } from '$lib/editor/extensions/button-block';
 	import { PullQuote } from '$lib/editor/extensions/pull-quote';
 	import { EmbedBlock } from '$lib/editor/extensions/embed-block';
+	import { BeforeAfter, FullBleed, Gallery, PhotoText } from '$lib/editor/extensions/image-forward';
 	import { SlashMenu, type SlashItem } from '$lib/editor/extensions/slash-menu';
 	import { uploadImage } from '$lib/editor/upload';
 	import type { TiptapDoc } from '$lib/types';
@@ -109,6 +110,10 @@
 				ButtonBlock,
 				PullQuote,
 				EmbedBlock,
+				Gallery,
+				BeforeAfter,
+				PhotoText,
+				FullBleed,
 				SlashMenu.configure({
 					onPickImage: () => fileInput.click(),
 					onEmbed: () => void insertEmbed(),

@@ -79,6 +79,40 @@ export const fixturePost: TiptapDoc = {
 				thumbnail: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg'
 			}
 		},
-		{ type: 'paragraph', content: [{ type: 'text', text: 'That’s every standard block.' }] }
+		{ type: 'paragraph', content: [{ type: 'text', text: 'That’s every standard block.' }] },
+		{
+			type: 'gallery',
+			attrs: {
+				images: [
+					{ assetId: null, src: IMG, variants: VARIANTS, width: 1600, height: 1000, alt: 'Gallery one' },
+					{ assetId: null, src: IMG, variants: VARIANTS, width: 1600, height: 1000, alt: 'Gallery two' },
+					{ assetId: null, src: IMG, variants: VARIANTS, width: 1600, height: 1000, alt: 'Gallery three' }
+				],
+				caption: 'Three stages of the same window.'
+			}
+		},
+		{
+			type: 'beforeAfter',
+			attrs: {
+				before: { assetId: null, src: IMG, variants: VARIANTS, width: 1600, height: 1000, alt: 'Faded sign' },
+				after: { assetId: null, src: IMG, variants: VARIANTS, width: 1600, height: 1000, alt: 'Restored sign' },
+				beforeLabel: 'Before',
+				afterLabel: 'After'
+			}
+		},
+		{
+			type: 'photoText',
+			attrs: {
+				image: { assetId: null, src: IMG, variants: VARIANTS, width: 1600, height: 1000, alt: 'Brush detail' },
+				side: 'right'
+			},
+			content: [{ type: 'text', text: 'The photo sits beside this text in both renderers.' }]
+		},
+		{
+			type: 'fullBleedImage',
+			attrs: {
+				image: { assetId: null, src: IMG, variants: VARIANTS, width: 1600, height: 1000, alt: 'Finished storefront, edge to edge' }
+			}
+		}
 	]
 };

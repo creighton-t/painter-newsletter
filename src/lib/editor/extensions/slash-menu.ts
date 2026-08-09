@@ -76,6 +76,30 @@ const ITEMS: SlashItem[] = [
 		run: (editor, range) => editor.chain().focus().deleteRange(range).insertButtonBlock().run()
 	},
 	{
+		title: 'Gallery',
+		hint: '2–6 photos in a grid',
+		keywords: 'gallery grid photos images',
+		run: (editor, range) => editor.chain().focus().deleteRange(range).insertGallery().run()
+	},
+	{
+		title: 'Before / After',
+		hint: 'Two photos, side by side',
+		keywords: 'before after pair process restoration compare',
+		run: (editor, range) => editor.chain().focus().deleteRange(range).insertBeforeAfter().run()
+	},
+	{
+		title: 'Photo + text',
+		hint: 'Image with text alongside',
+		keywords: 'photo text split column side',
+		run: (editor, range) => editor.chain().focus().deleteRange(range).insertPhotoText().run()
+	},
+	{
+		title: 'Full-bleed image',
+		hint: 'Edge-to-edge hero shot',
+		keywords: 'full bleed hero wide edge',
+		run: (editor, range) => editor.chain().focus().deleteRange(range).insertFullBleed().run()
+	},
+	{
 		title: 'Embed',
 		hint: 'YouTube, Vimeo, or Instagram URL',
 		keywords: 'embed youtube vimeo instagram video',

@@ -76,8 +76,61 @@ function renderNode(node: TiptapNode): string {
 				thumb ? `<img src="${thumb}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:4px;">` : ''
 			}<span><strong>${title}</strong><br><span style="color:#6b7280;font-size:0.85em;">${escapeHtml(String(attrs.url))}</span></span></a>`;
 		}
+		case 'gallery': {
+			const images = (attrs.images ?? []) as ImageRefAttrs[];
+			if (images.length === 0) return '';
+			const caption = String(attrs.caption ?? '');
+			const cells = images
+				.map((image) => {
+					const src = safeUrl(pickVariant(image.variants, image.src, 800));
+					return src
+						? `<img src="${src}" alt="${escapeHtml(image.alt ?? '')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:4px;">`
+						: '';
+				})
+				.join('');
+			return `<figure style="margin:1.5em 0;"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">${cells}</div>${
+				caption ? `<figcaption style="text-align:center;font-size:0.85em;color:#6b7280;margin-top:0.5em;">${escapeHtml(caption)}</figcaption>` : ''
+			}</figure>`;
+		}
+		case 'beforeAfter': {
+			const cells = (['before', 'after'] as const)
+				.map((slot) => {
+					const image = attrs[slot] as ImageRefAttrs | null;
+					const label = escapeHtml(String(attrs[`${slot}Label`] ?? ''));
+					if (!image) return '';
+					const src = safeUrl(pickVariant(image.variants, image.src, 800));
+					return `<figure style="margin:0;"><img src="${src}" alt="${escapeHtml(image.alt ?? '')}" loading="lazy" style="width:100%;height:auto;border-radius:4px;"><figcaption style="text-align:center;font-size:0.85em;font-weight:600;color:#374151;margin-top:0.4em;text-transform:uppercase;letter-spacing:0.05em;">${label}</figcaption></figure>`;
+				})
+				.join('');
+			return cells
+				? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1.5em 0;">${cells}</div>`
+				: '';
+		}
+		case 'photoText': {
+			const image = attrs.image as ImageRefAttrs | null;
+			const side = attrs.side === 'right' ? 'right' : 'left';
+			const text = `<div style="min-width:0;flex:1;">${renderInline(node.content)}</div>`;
+			const media = image
+				? `<img src="${safeUrl(pickVariant(image.variants, image.src, 800))}" alt="${escapeHtml(image.alt ?? '')}" loading="lazy" style="width:40%;height:auto;align-self:flex-start;border-radius:4px;">`
+				: '';
+			return `<div style="display:flex;gap:16px;margin:1.5em 0;flex-direction:${side === 'right' ? 'row-reverse' : 'row'};">${media}${text}</div>`;
+		}
+		case 'fullBleedImage': {
+			const image = attrs.image as ImageRefAttrs | null;
+			if (!image) return '';
+			const src = safeUrl(pickVariant(image.variants, image.src, 1600));
+			return `<figure style="margin:1.5em -16%;"><img src="${src}" alt="${escapeHtml(image.alt ?? '')}" loading="lazy" style="width:100%;height:auto;"></figure>`;
+		}
 		default:
 			// Unknown node: render children so content is never silently lost.
 			return renderNodes(node.content);
 	}
+}
+
+interface ImageRefAttrs {
+	src: string;
+	variants: Record<string, string> | null;
+	alt?: string;
+	width?: number | null;
+	height?: number | null;
 }

@@ -23,6 +23,14 @@ describe('web renderer', () => {
 		expect(html).toContain('youtube-nocookie.com/embed/dQw4w9WgXcQ');
 	});
 
+	it('renders the image-forward blocks', () => {
+		expect(html).toContain('Three stages of the same window.');
+		expect(html).toContain('Before');
+		expect(html).toContain('After');
+		expect(html).toContain('The photo sits beside this text');
+		expect(html).toContain('Finished storefront, edge to edge');
+	});
+
 	it('escapes user text', () => {
 		expect(html).toContain('&amp; &lt;angles&gt;');
 		expect(html).not.toContain('<angles>');
@@ -40,6 +48,17 @@ describe('email renderer', () => {
 		expect(html).toContain('Paint what the wall wants.');
 		expect(html).toContain('Book a project');
 		expect(html).toContain('hqdefault.jpg');
+	});
+
+	it('renders image-forward blocks with fluid-hybrid fallbacks', () => {
+		expect(html).toContain('Three stages of the same window.');
+		// 2-up cells: inline-block, so they stack on narrow clients
+		expect(html).toContain('display:inline-block');
+		expect(html).toContain('The photo sits beside this text');
+		// gallery/pair/photo cells use the 480w variant
+		expect(html).toContain('placehold.co/480x300');
+		// full-bleed spans the whole 600px column
+		expect(html).toMatch(/alt="Finished storefront, edge to edge" width="600"/);
 	});
 
 	it('uses tables and no modern CSS', () => {
