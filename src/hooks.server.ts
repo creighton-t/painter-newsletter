@@ -1,5 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
-import { redirect, type Handle } from '@sveltejs/kit';
+import { json, redirect, type Handle } from '@sveltejs/kit';
 import { requireEnv } from '$lib/server/env';
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -21,6 +21,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 		} = await event.locals.supabase.auth.getUser();
 		return user;
 	};
+
+	if (event.url.pathname.startsWith('/api/admin')) {
+		const user = await event.locals.getUser();
+		if (!user) {
+			return json({ ok: false, message: 'Not logged in.' }, { status: 401 });
+		}
+		event.locals.user = user;
+	}
 
 	if (event.url.pathname.startsWith('/admin')) {
 		const user = await event.locals.getUser();

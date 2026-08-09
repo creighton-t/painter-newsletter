@@ -3,3 +3,100 @@
 @theme {
 	--color-accent: var(--accent, #1a5fb4);
 }
+
+/* Editor + web-preview typography (shared so preview matches compose). */
+.nl-editor,
+.nl-prose {
+	font-size: 1.0625rem;
+	line-height: 1.65;
+	color: #1f2937;
+}
+.nl-editor p,
+.nl-prose p {
+	margin: 0.75em 0;
+}
+.nl-editor h2,
+.nl-prose h2 {
+	font-size: 1.5em;
+	font-weight: 700;
+	margin: 1.2em 0 0.4em;
+}
+.nl-editor h3,
+.nl-prose h3 {
+	font-size: 1.2em;
+	font-weight: 700;
+	margin: 1.1em 0 0.35em;
+}
+.nl-editor blockquote:not([data-pull-quote]),
+.nl-prose blockquote:not([data-pull-quote]) {
+	border-left: 3px solid #d1d5db;
+	padding-left: 1em;
+	color: #4b5563;
+	margin: 0.75em 0;
+}
+.nl-editor ul,
+.nl-prose ul {
+	list-style: disc;
+	padding-left: 1.5em;
+	margin: 0.75em 0;
+}
+.nl-editor ol,
+.nl-prose ol {
+	list-style: decimal;
+	padding-left: 1.5em;
+	margin: 0.75em 0;
+}
+.nl-editor hr,
+.nl-prose hr {
+	border: 0;
+	border-top: 1px solid #d1d5db;
+	margin: 2em auto;
+	width: 60%;
+}
+.nl-editor a,
+.nl-prose a {
+	color: var(--accent, #1a5fb4);
+	text-decoration: underline;
+}
+.nl-editor code,
+.nl-prose code {
+	background: #f3f4f6;
+	border-radius: 4px;
+	padding: 0.1em 0.35em;
+	font-size: 0.9em;
+}
+
+/* Tiptap placeholder */
+.nl-editor p.is-editor-empty:first-child::before {
+	content: attr(data-placeholder);
+	float: left;
+	color: #9ca3af;
+	pointer-events: none;
+	height: 0;
+}
+
+/* Drag handle (tiptap-extension-global-drag-handle) */
+.drag-handle {
+	position: fixed;
+	opacity: 1;
+	transition: opacity ease-in 0.2s;
+	border-radius: 0.25rem;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%239ca3af'%3E%3Ccircle cx='5' cy='3' r='1.5'/%3E%3Ccircle cx='11' cy='3' r='1.5'/%3E%3Ccircle cx='5' cy='8' r='1.5'/%3E%3Ccircle cx='11' cy='8' r='1.5'/%3E%3Ccircle cx='5' cy='13' r='1.5'/%3E%3Ccircle cx='11' cy='13' r='1.5'/%3E%3C/svg%3E");
+	background-size: calc(0.5em + 0.375rem) calc(0.5em + 0.375rem);
+	background-repeat: no-repeat;
+	background-position: center;
+	width: 1.2rem;
+	height: 1.5rem;
+	z-index: 50;
+	cursor: grab;
+}
+.drag-handle:hover {
+	background-color: #f3f4f6;
+}
+.drag-handle:active {
+	cursor: grabbing;
+}
+.drag-handle.hide {
+	opacity: 0;
+	pointer-events: none;
+}
