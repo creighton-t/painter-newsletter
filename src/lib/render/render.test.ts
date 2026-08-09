@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import config from '../../../newsletter.config';
+import { escapeHtml } from './escape';
 import { fixturePost } from './fixture';
 import { GMAIL_CLIP_BYTES, renderEmail, renderedEmailBytes, UNSUB_PLACEHOLDER } from './email';
 import { renderWeb } from './web';
@@ -76,8 +78,8 @@ describe('email renderer', () => {
 	it('includes the shell: footer, address, unsubscribe placeholder', () => {
 		expect(html).toContain(UNSUB_PLACEHOLDER);
 		expect(html).toContain('Unsubscribe');
-		// physical address from config
-		expect(html).toMatch(/Main St|physicalAddress/);
+		// physical address from config (CAN-SPAM)
+		expect(html).toContain(escapeHtml(config.physicalAddress));
 	});
 
 	it('escapes the subject', () => {
