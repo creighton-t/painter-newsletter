@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import { UNSUB_PLACEHOLDER } from '$lib/render/email';
 import { appUrl, requireEnv } from '$lib/server/env';
 import { resend } from '$lib/server/resend';
+import { getSendSettings } from '$lib/server/settings';
 import { supabaseAdmin } from '$lib/server/supabase';
 import config from '../../../../../newsletter.config';
 import type { Campaign } from '$lib/types';
@@ -69,12 +70,13 @@ export const GET: RequestHandler = async ({ request }) => {
 	}
 
 	const base = appUrl();
+	const settings = await getSendSettings(db);
 	const emails = batch.map((row) => {
 		const unsubUrl = `${base}/api/unsubscribe?token=${row.unsub_token}`;
 		return {
-			from: `${config.fromName} <${config.fromEmail}>`,
+			from: `${settings.fromName} <${config.fromEmail}>`,
 			to: [row.email],
-			replyTo: config.replyTo,
+			replyTo: settings.replyTo,
 			subject: campaign.subject,
 			html: (campaign.rendered_html as string).replaceAll(UNSUB_PLACEHOLDER, unsubUrl),
 			headers: {

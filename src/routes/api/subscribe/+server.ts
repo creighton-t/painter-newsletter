@@ -4,6 +4,7 @@ import { corsHeaders } from '$lib/server/cors';
 import { appUrl } from '$lib/server/env';
 import { rateLimited } from '$lib/server/rate-limit';
 import { resend } from '$lib/server/resend';
+import { getSendSettings } from '$lib/server/settings';
 import { supabaseAdmin } from '$lib/server/supabase';
 import { confirmationEmail } from '$lib/server/transactional-emails';
 import config from '../../../../newsletter.config';
@@ -114,11 +115,12 @@ export const POST: RequestHandler = async (event) => {
 
 	const confirmUrl = `${appUrl()}/api/confirm?token=${subscriber.confirm_token}`;
 	const { subject, html, text } = confirmationEmail(confirmUrl);
+	const settings = await getSendSettings(db);
 	const { error: sendError } = await resend().emails.send(
 		{
-			from: `${config.fromName} <${config.fromEmail}>`,
+			from: `${settings.fromName} <${config.fromEmail}>`,
 			to: [email],
-			replyTo: config.replyTo,
+			replyTo: settings.replyTo,
 			subject,
 			html,
 			text

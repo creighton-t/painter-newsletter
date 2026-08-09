@@ -10,8 +10,8 @@ Tracking the build order from [PLAN.md](PLAN.md).
 | 4 | Renderers: shared traversal, web + email renderers, fixture post, email shell | Done |
 | 5 | Send pipeline: queue snapshot, cron drain, idempotency, webhooks, suppression | Done |
 | 6 | Image-forward blocks: gallery, before/after, photo+text, full-bleed | Done |
-| 7 | Admin polish: subscribers CSV, campaigns list, settings, dashboard | In progress |
-| 8 | Setup experience: /setup diagnostics, README, Deploy button | Not started |
+| 7 | Admin polish: subscribers CSV, campaigns list, settings, dashboard | Done |
+| 8 | Setup experience: /setup diagnostics, README, Deploy button | In progress |
 
 ## Log
 
@@ -22,3 +22,4 @@ Tracking the build order from [PLAN.md](PLAN.md).
 - 2026-08-08: Phase 4 done. Shared inline/mark rendering in `src/lib/render/inline.ts`; web renderer (`renderWeb`) and email renderer (`renderEmail`) covering blocks 1-8 with table-based email fallbacks, inline styles, 600px column, explicit image dimensions, ≤800w variants; email shell with logo, accent color, CAN-SPAM footer, and `{{UNSUB_URL}}` placeholder for send-time personalization; fixture post exercising every block; 9 vitest tests (`npm test`) rendering both outputs; compose page gained Edit/Web/Email preview toggle, Gmail ~102KB clip warning, and send-test-to-self.
 - 2026-08-08: Phase 5 done. Send button queues a campaign: HTML rendered once into `campaigns.rendered_html` (migration 0002), active subscribers snapshotted into `sends`. `/api/cron/send` (every minute via `vercel.json`, `CRON_SECRET`-protected) drains batches of 80 through Resend's batch endpoint with batch idempotency keys; claiming is atomic via the `claim_queued_sends` Postgres function (`for update skip locked`), which also fails-out rows whose subscriber went inactive after queueing — suppression enforced in the query. Per-recipient personalization is only the unsubscribe URL substituted into pre-rendered HTML; every email carries List-Unsubscribe + List-Unsubscribe-Post headers. `/api/webhooks/resend` verifies signatures and flips send + subscriber status on bounce/complaint (never downgrading a bounce to delivered).
 - 2026-08-08: Phase 6 done. Blocks 9-12 as Tiptap nodes with in-block upload UIs (gallery 2-6 images + shared caption; before/after with editable labels; photo+text with side toggle and editable rich text via contentDOM; full-bleed hero). Both renderers extended: web uses grid/flex, email uses fluid-hybrid inline-block 2-up cells that stack on narrow clients, 480w variants for grid cells, and a per-block padding shell rework so full-bleed truly spans the 600px column (≤1200w variant). Fixture + tests extended (11 passing).
+- 2026-08-08: Phase 7 done. Admin nav layout with logout; dashboard with per-status subscriber counts and recent posts; subscribers page (search, pagination, manual add, unsubscribe, CSV import assuming prior consent, streaming CSV export); campaigns list with per-send delivery stats and draft deletion; settings page storing runtime `fromName`/`replyTo` overrides in the settings table — now used by the broadcast cron, test send, and confirmation emails.

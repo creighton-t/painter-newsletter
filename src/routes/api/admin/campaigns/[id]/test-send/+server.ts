@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { renderEmail, UNSUB_PLACEHOLDER } from '$lib/render/email';
 import { appUrl } from '$lib/server/env';
 import { resend } from '$lib/server/resend';
+import { getSendSettings } from '$lib/server/settings';
 import config from '../../../../../../../newsletter.config';
 import type { Campaign } from '$lib/types';
 import type { RequestHandler } from './$types';
@@ -31,10 +32,11 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 		`${appUrl()}/api/unsubscribe?token=test`
 	);
 
+	const settings = await getSendSettings(locals.supabase);
 	const { error: sendError } = await resend().emails.send({
-		from: `${config.fromName} <${config.fromEmail}>`,
+		from: `${settings.fromName} <${config.fromEmail}>`,
 		to: [adminEmail],
-		replyTo: config.replyTo,
+		replyTo: settings.replyTo,
 		subject: `[Test] ${campaign.subject || '(no subject)'}`,
 		html
 	});
