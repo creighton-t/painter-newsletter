@@ -33,8 +33,7 @@ const config: NewsletterConfig = {
 	accentColor: '#111827',
 	logoUrl: '',
 	siteUrl: 'https://tynessigns.com',
-	// TODO: replace with your real mailing address (required by CAN-SPAM; a PO box is fine)
-	physicalAddress: 'Tuscaloosa, AL — set your mailing address in newsletter.config.ts'
+	physicalAddress: '14430 Jackson Trace Rd, Coker, AL 35452'
 };
 
 export default config;
