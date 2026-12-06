@@ -28,3 +28,7 @@ Tracking the build order from [PLAN.md](PLAN.md).
 ## v1 complete
 
 All 8 phases of the build order are done: `npm run check` (0 errors), `npm test` (11 tests), and `npm run build` (Vercel adapter) all pass. Remaining before calling v1 shipped, per PLAN.md's quality bar: eyeball the fixture email in real clients (Gmail web/iOS, Apple Mail, Outlook web) using "Send test to me", and swap the real GitHub repo URL into the README deploy button. v1.5 (hosted `/p/[slug]` post pages + archive) is deliberately not started.
+
+## v1.5: public archive
+
+- 2026-12-05: Hosted post pages at `/p/[slug]` and the list at `/archive`, both server-rendered with the web renderer and a no-JS signup form. Slugs are `<subject>-<first 8 hex of the campaign id>`, resolved by a uuid range query, so there is no slug column and no new migration. The email shell takes an optional web URL and prints a "View in browser" link (send, test send, and preview all pass it). Posts are public once queued/sending/sent; drafts open only for the logged-in admin as a preview. "Hide from archive" in Admin → Campaigns stores hidden ids in the `settings` table (`archiveHidden`): hidden posts are unlisted and noindex but their link keeps working. `publicArchive: false` in the config turns it all off. Tests: 17 passing.

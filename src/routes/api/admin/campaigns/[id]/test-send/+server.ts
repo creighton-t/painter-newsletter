@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { z } from 'zod';
+import { postPath } from '$lib/archive';
 import { renderEmail, UNSUB_PLACEHOLDER } from '$lib/render/email';
 import { appUrl } from '$lib/server/env';
 import { resend } from '$lib/server/resend';
@@ -27,7 +28,10 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 		return json({ ok: false, message: 'Campaign not found.' }, { status: 404 });
 	}
 
-	const html = renderEmail(campaign.body_json, campaign.subject || '(no subject)').replaceAll(
+	// Same "View in browser" link the real send carries. Until the post is
+	// sent, that page only opens for the logged-in admin (as a preview).
+	const webUrl = config.publicArchive ? `${appUrl()}${postPath(campaign)}` : '';
+	const html = renderEmail(campaign.body_json, campaign.subject || '(no subject)', webUrl).replaceAll(
 		UNSUB_PLACEHOLDER,
 		`${appUrl()}/api/unsubscribe?token=test`
 	);

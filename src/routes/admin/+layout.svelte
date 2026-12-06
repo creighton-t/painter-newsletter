@@ -30,6 +30,16 @@
 						{label}
 					</a>
 				{/each}
+				{#if config.publicArchive}
+					<a
+						href="/archive"
+						target="_blank"
+						rel="noopener"
+						class="rounded px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100"
+					>
+						Public archive ↗
+					</a>
+				{/if}
 				<a
 					href="/admin/compose"
 					class="ml-auto rounded px-3 py-1.5 text-sm font-medium text-white"

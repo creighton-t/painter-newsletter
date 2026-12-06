@@ -4,6 +4,7 @@ import { escapeHtml } from './escape';
 import { fixturePost } from './fixture';
 import { GMAIL_CLIP_BYTES, renderEmail, renderedEmailBytes, UNSUB_PLACEHOLDER } from './email';
 import { renderWeb } from './web';
+import { excerpt, firstImage, postSlug, slugIdFragment } from '$lib/archive';
 
 describe('web renderer', () => {
 	const html = renderWeb(fixturePost);
@@ -94,5 +95,55 @@ describe('email renderer', () => {
 		const personalized = html.replaceAll(UNSUB_PLACEHOLDER, 'https://app.example/api/unsubscribe?token=abc');
 		expect(personalized).toContain('https://app.example/api/unsubscribe?token=abc');
 		expect(personalized).not.toContain(UNSUB_PLACEHOLDER);
+	});
+});
+
+describe('view in browser link', () => {
+	it('is absent unless a web URL is passed', () => {
+		expect(renderEmail(fixturePost, 'Subject')).not.toContain('View in browser');
+	});
+
+	it('links to the post page above the card', () => {
+		const html = renderEmail(fixturePost, 'Subject', 'https://app.example/p/subject-1a2b3c4d');
+		expect(html).toContain('<a href="https://app.example/p/subject-1a2b3c4d"');
+		expect(html).toContain('View in browser');
+		expect(html.indexOf('View in browser')).toBeLessThan(html.indexOf('Heading two'));
+	});
+});
+
+describe('archive helpers', () => {
+	const id = '1A2B3C4D-aaaa-4bbb-8ccc-dddddddddddd';
+
+	it('builds a slug from the subject plus an id fragment', () => {
+		expect(postSlug({ id, subject: 'Spring Open House — don’t miss it!' })).toBe(
+			'spring-open-house-dont-miss-it-1a2b3c4d'
+		);
+		expect(postSlug({ id, subject: '' })).toBe('1a2b3c4d');
+		expect(postSlug({ id, subject: 'Café señor' })).toBe('cafe-senor-1a2b3c4d');
+	});
+
+	it('recovers the id fragment from any slug ending in it', () => {
+		expect(slugIdFragment('spring-open-house-1a2b3c4d')).toBe('1a2b3c4d');
+		expect(slugIdFragment('1a2b3c4d')).toBe('1a2b3c4d');
+		expect(slugIdFragment('old-words-1A2B3C4D')).toBe('1a2b3c4d');
+		expect(slugIdFragment('spring-open-house')).toBeNull();
+		expect(slugIdFragment('x1a2b3c4d')).toBeNull();
+		expect(slugIdFragment('')).toBeNull();
+	});
+
+	it('keeps long subjects to a tidy length', () => {
+		const slug = postSlug({ id, subject: 'word '.repeat(40) });
+		expect(slug.length).toBeLessThanOrEqual(69);
+		expect(slug).not.toContain('--');
+	});
+
+	it('makes a plain-text excerpt and finds the first image', () => {
+		const text = excerpt(fixturePost, 80);
+		expect(text.length).toBeLessThanOrEqual(81);
+		expect(text).toContain('Plain, bold, italic');
+		expect(text).not.toContain('<strong>');
+		expect(firstImage(fixturePost)).toMatch(/^https:\/\//);
+		expect(excerpt({ type: 'doc' })).toBe('');
+		expect(firstImage({ type: 'doc' })).toBe('');
 	});
 });

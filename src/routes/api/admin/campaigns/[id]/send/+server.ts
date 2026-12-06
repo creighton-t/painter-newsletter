@@ -1,8 +1,10 @@
 import { json } from '@sveltejs/kit';
 import { z } from 'zod';
+import { postPath } from '$lib/archive';
 import { renderEmail } from '$lib/render/email';
 import { appUrl, requireEnv } from '$lib/server/env';
 import { supabaseAdmin } from '$lib/server/supabase';
+import config from '../../../../../../../newsletter.config';
 import type { Campaign } from '$lib/types';
 import type { RequestHandler } from './$types';
 
@@ -40,7 +42,8 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 		return json({ ok: false, message: 'There are no active subscribers to send to yet.' }, { status: 400 });
 	}
 
-	const html = renderEmail(campaign.body_json, campaign.subject);
+	const webUrl = config.publicArchive ? `${appUrl()}${postPath(campaign)}` : '';
+	const html = renderEmail(campaign.body_json, campaign.subject, webUrl);
 
 	// Mark 'queued' first so a crash mid-snapshot never leaves a half-sent
 	// draft that could be edited and re-sent.

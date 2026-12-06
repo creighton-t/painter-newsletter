@@ -1,19 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { error, json, redirect, type Handle } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
+import { isAdmin } from '$lib/server/auth';
 import { requireEnv } from '$lib/server/env';
-import type { User } from '@supabase/supabase-js';
-
-/**
- * When the Supabase project is shared with another app that has its own
- * users (e.g. a storefront), ADMIN_EMAIL pins the newsletter admin to one
- * account. Unset = any authenticated user (fine for a dedicated project).
- */
-function isAdmin(user: User): boolean {
-	const adminEmail = env.ADMIN_EMAIL?.trim().toLowerCase();
-	if (!adminEmail) return true;
-	return user.email?.toLowerCase() === adminEmail;
-}
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.supabase = createServerClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {

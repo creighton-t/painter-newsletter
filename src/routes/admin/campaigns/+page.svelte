@@ -52,6 +52,22 @@
 							{/if}
 						</div>
 					</div>
+					{#if data.archive[campaign.id]}
+						{@const post = data.archive[campaign.id]}
+						{#if post.hidden}
+							<span class="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">Hidden from archive</span>
+						{/if}
+						<a href={post.path} target="_blank" rel="noopener" class="text-sm text-gray-600 hover:underline">
+							View
+						</a>
+						<form method="POST" action="?/visibility" use:enhance>
+							<input type="hidden" name="id" value={campaign.id} />
+							<input type="hidden" name="hidden" value={post.hidden ? '0' : '1'} />
+							<button type="submit" class="text-sm text-gray-600 hover:underline">
+								{post.hidden ? 'Show in archive' : 'Hide from archive'}
+							</button>
+						</form>
+					{/if}
 					{#if campaign.status === 'draft'}
 						<form
 							method="POST"

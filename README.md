@@ -133,6 +133,22 @@ by email before they're ever on your list.
   first batches go out immediately). On the Pro plan the queue drains every
   minute.
 
+## Past issues on the web (the archive)
+
+Every post you send also gets its own web page, and all of them are listed
+at `https://YOUR-APP.vercel.app/archive` — handy for linking a post from
+Instagram or your website, and for letting people read before they subscribe.
+
+- Each email has a **View in browser** link at the top that opens its page.
+- In **Admin → Campaigns**, **View** opens a post's page and **Hide from
+  archive** takes it off the list (for a subscribers-only offer, say). A
+  hidden post's link still works for the people who got the email; it just
+  isn't listed and search engines are told to skip it.
+- Drafts are never public. The link in a **Send test to me** email opens a
+  preview only while you're logged in to the admin in that browser.
+- Don't want any of this? Set `publicArchive: false` in
+  `newsletter.config.ts`.
+
 ## Everyday questions
 
 - **Someone wants off the list** — every email has an unsubscribe link, and

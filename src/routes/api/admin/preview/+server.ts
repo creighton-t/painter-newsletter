@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { GMAIL_CLIP_BYTES, renderEmail, UNSUB_PLACEHOLDER } from '$lib/render/email';
 import { renderWeb } from '$lib/render/web';
 import { appUrl } from '$lib/server/env';
+import config from '../../../../../newsletter.config';
 import type { TiptapDoc } from '$lib/types';
 import type { RequestHandler } from './$types';
 
@@ -20,7 +21,10 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const doc = parsed.data.body_json as TiptapDoc;
 	const subject = parsed.data.subject || '(no subject)';
-	const email = renderEmail(doc, subject).replaceAll(
+	// The preview has no campaign id, so the link points at the archive list;
+	// it is there so the layout and the size estimate match the real email.
+	const webUrl = config.publicArchive ? `${appUrl()}/archive` : '';
+	const email = renderEmail(doc, subject, webUrl).replaceAll(
 		UNSUB_PLACEHOLDER,
 		`${appUrl()}/api/unsubscribe?token=preview`
 	);

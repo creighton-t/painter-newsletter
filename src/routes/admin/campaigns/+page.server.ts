@@ -1,6 +1,9 @@
 import type { Actions, PageServerLoad } from './$types';
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
+import { postPath } from '$lib/archive';
+import { getHiddenIds, PUBLIC_STATUSES, setHidden } from '$lib/server/archive';
+import config from '../../../../newsletter.config';
 
 export interface CampaignStats {
 	sent: number;
@@ -41,7 +44,18 @@ export const load: PageServerLoad = async ({ locals }) => {
 		}
 	}
 
-	return { campaigns: campaigns ?? [], stats };
+	// Public archive: link + listed/hidden state for every post that has a page.
+	const hidden = config.publicArchive ? await getHiddenIds(locals.supabase) : new Set<string>();
+	const archive: Record<string, { path: string; hidden: boolean }> = {};
+	if (config.publicArchive) {
+		for (const campaign of campaigns ?? []) {
+			if ((PUBLIC_STATUSES as readonly string[]).includes(campaign.status)) {
+				archive[campaign.id] = { path: postPath(campaign), hidden: hidden.has(campaign.id) };
+			}
+		}
+	}
+
+	return { campaigns: campaigns ?? [], stats, archive };
 };
 
 export const actions: Actions = {
@@ -58,5 +72,22 @@ export const actions: Actions = {
 			.eq('status', 'draft');
 		if (error) return fail(500, { message: 'Deleting the draft failed.' });
 		return { message: 'Draft deleted.' };
+	},
+
+	/** Hide a sent post from the public archive list, or list it again. */
+	visibility: async ({ request, locals }) => {
+		const form = await request.formData();
+		const id = z.uuid().safeParse(String(form.get('id') ?? ''));
+		if (!id.success) return fail(400, { message: 'Bad campaign id.' });
+		const hide = form.get('hidden') === '1';
+
+		if (!(await setHidden(locals.supabase, id.data, hide))) {
+			return fail(500, { message: 'Changing the archive setting failed.' });
+		}
+		return {
+			message: hide
+				? 'Hidden from the archive. The link from the email still works, but the post is no longer listed.'
+				: 'Listed in the archive again.'
+		};
 	}
 };

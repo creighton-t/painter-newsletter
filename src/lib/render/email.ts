@@ -23,7 +23,7 @@ const FONT =
 	"-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const TEXT = `font-family:${FONT};font-size:17px;line-height:1.6;color:#1f2937;`;
 
-export function renderEmail(doc: TiptapDoc, subject: string): string {
+export function renderEmail(doc: TiptapDoc, subject: string, webUrl = ''): string {
 	// Side padding is applied per top-level block (not on the shell cell) so
 	// the full-bleed block can span the whole 600px column.
 	const body = (doc.content ?? [])
@@ -33,11 +33,11 @@ export function renderEmail(doc: TiptapDoc, subject: string): string {
 				: `<div style="padding:0 ${PADDING}px;">${renderNode(node)}</div>`
 		)
 		.join('\n');
-	return emailShell(body, subject);
+	return emailShell(body, subject, webUrl);
 }
 
-export function renderedEmailBytes(doc: TiptapDoc, subject: string): number {
-	return new TextEncoder().encode(renderEmail(doc, subject)).length;
+export function renderedEmailBytes(doc: TiptapDoc, subject: string, webUrl = ''): number {
+	return new TextEncoder().encode(renderEmail(doc, subject, webUrl)).length;
 }
 
 function renderNodes(nodes: TiptapNode[] | undefined): string {
@@ -180,9 +180,15 @@ function renderImage(attrs: Record<string, unknown>): string {
 
 /**
  * Shared shell: logo, accent-colored content, footer with sender name,
- * physical address (CAN-SPAM) and unsubscribe link.
+ * physical address (CAN-SPAM) and unsubscribe link. When webUrl is given
+ * (the post's public archive page) a "View in browser" link sits above the
+ * card.
  */
-export function emailShell(bodyHtml: string, subject: string): string {
+export function emailShell(bodyHtml: string, subject: string, webUrl = ''): string {
+	const webHref = safeUrl(webUrl);
+	const viewInBrowser = webHref
+		? `<table role="presentation" width="${OUTER}" cellpadding="0" cellspacing="0" style="width:100%;max-width:${OUTER}px;"><tr><td align="center" style="padding:0 16px 12px;font-family:${FONT};font-size:12px;line-height:1.6;color:#9ca3af;"><a href="${webHref}" style="color:#9ca3af;text-decoration:underline;">View in browser</a></td></tr></table>`
+		: '';
 	const logo = config.logoUrl
 		? `<tr><td align="center" style="padding:24px ${PADDING}px 0;"><a href="${safeUrl(config.siteUrl)}"><img src="${safeUrl(config.logoUrl)}" alt="${escapeHtml(config.name)}" height="48" style="display:block;height:48px;width:auto;border:0;"></a></td></tr>`
 		: '';
@@ -198,6 +204,7 @@ export function emailShell(bodyHtml: string, subject: string): string {
 	<div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(subject)}</div>
 	<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f5;">
 		<tr><td align="center" style="padding:16px;">
+			${viewInBrowser}
 			<table role="presentation" width="${OUTER}" cellpadding="0" cellspacing="0" style="width:100%;max-width:${OUTER}px;background-color:#ffffff;border-radius:8px;">
 				${logo}
 				<tr><td style="padding:32px 0;">
