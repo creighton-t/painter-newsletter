@@ -32,3 +32,7 @@ All 8 phases of the build order are done: `npm run check` (0 errors), `npm test`
 ## v1.5: public archive
 
 - 2026-12-05: Hosted post pages at `/p/[slug]` and the list at `/archive`, both server-rendered with the web renderer and a no-JS signup form. Slugs are `<subject>-<first 8 hex of the campaign id>`, resolved by a uuid range query, so there is no slug column and no new migration. The email shell takes an optional web URL and prints a "View in browser" link (send, test send, and preview all pass it). Posts are public once queued/sending/sent; drafts open only for the logged-in admin as a preview. "Hide from archive" in Admin → Campaigns stores hidden ids in the `settings` table (`archiveHidden`): hidden posts are unlisted and noindex but their link keeps working. `publicArchive: false` in the config turns it all off. Tests: 17 passing.
+
+## Signup abuse fix
+
+- 2026-12-30: Two-step signup (`src/lib/server/signup-check.ts`): the first `POST /api/subscribe` stores and sends nothing, it returns an HMAC-signed token (keyed off `CRON_SECRET`, bound to the address, valid from 1 second to 30 minutes) that a second button press sends back. No new env vars or migration. Confirmation emails are limited to one per address per day through the Resend idempotency key. `GET /api/confirm` now only shows a button and `POST /api/confirm` does the confirming, so mail scanners can't confirm by opening the link. The owner gets an email at `replyTo` when someone confirms.

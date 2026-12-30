@@ -118,7 +118,7 @@ Paste this into your site wherever you want the form (replace the address):
 
 If your site builder strips scripts, there's a plain-HTML version in
 [`docs/embed.md`](docs/embed.md). Signups are double opt-in: people confirm
-by email before they're ever on your list.
+by email before they're ever on your list, and you get an email when they do.
 
 ## Writing and sending
 

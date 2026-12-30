@@ -32,6 +32,18 @@ export const GET: RequestHandler = () => {
 
 		var msg = form.querySelector('[data-nl-msg]');
 		var button = form.querySelector('button');
+		// Set after the first press; sending it back with a second press is
+		// what gets the confirmation email sent.
+		var check = '';
+		var LABEL = button.textContent;
+
+		// A different address starts over.
+		form.email.addEventListener('input', function () {
+			if (!check) return;
+			check = '';
+			button.textContent = LABEL;
+			msg.textContent = '';
+		});
 
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
@@ -40,14 +52,22 @@ export const GET: RequestHandler = () => {
 			button.disabled = true;
 			button.style.opacity = '0.6';
 			msg.style.color = 'inherit';
-			msg.textContent = 'Subscribing…';
+			msg.textContent = 'One moment…';
 			fetch(API + '/api/subscribe', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ email: email, website: form.website.value })
+				body: JSON.stringify({ email: email, website: form.website.value, check: check || undefined })
 			})
 				.then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { res: res, body: body }; }); })
 				.then(function (r) {
+					if (r.body.step === 'check') {
+						check = r.body.check;
+						button.textContent = 'Send my confirmation email';
+						msg.textContent = 'One more step: press the button to get your confirmation email.';
+						return;
+					}
+					check = '';
+					button.textContent = LABEL;
 					if (r.res.ok) {
 						form.email.value = '';
 						msg.style.color = 'green';

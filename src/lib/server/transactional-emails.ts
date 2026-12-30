@@ -31,6 +31,16 @@ export function confirmationEmail(confirmUrl: string): { subject: string; html: 
 	return { subject, html, text };
 }
 
+/** Heads-up to the newsletter's owner that someone confirmed. */
+export function newSubscriberEmail(
+	email: string,
+	total: number | null
+): { subject: string; html: string; text: string } {
+	const count = total === null ? '' : ` That makes ${total} confirmed ${total === 1 ? 'subscriber' : 'subscribers'}.`;
+	const text = `${email} just confirmed their subscription to ${config.name}.${count}`;
+	return { subject: `New newsletter subscriber: ${email}`, html: `<p>${escapeHtml(text)}</p>`, text };
+}
+
 export function escapeHtml(value: string): string {
 	return value
 		.replaceAll('&', '&amp;')
