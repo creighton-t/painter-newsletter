@@ -28,14 +28,24 @@ Some site builders strip `<script>` tags. This works anywhere HTML does:
 </form>
 ```
 
-After submitting, visitors land on a "check your email" page hosted by your
-newsletter app, then return to your site via a link.
+After submitting, visitors land on a "one more step" page hosted by your
+newsletter app, press the button there, and then return to your site via a
+link.
 
 The hidden `website` field is a spam trap — leave it in.
 
 ## Notes
 
+- Signing up takes two button presses. The first one only checks the address;
+  the second one sends the confirmation email. That keeps spam scripts, which
+  fill in a form once and leave, from using your form to email strangers.
+- An address gets at most one confirmation email a day.
 - Subscriptions are double opt-in: nobody is added to your list until they
-  click the link in the confirmation email.
+  open the link in the confirmation email and press the button on that page.
+  Opening the link alone isn't enough, because mail scanners do that too.
+- You get an email (at your `replyTo` address) each time someone confirms.
+- Writing your own form? `POST /api/subscribe` with `{ email }` answers `428`
+  and a `check` value. Send `{ email, check }` on a second press, at least a
+  second later.
 - The form only accepts requests from the `siteUrl` configured in
   `newsletter.config.ts` (and localhost for testing).
